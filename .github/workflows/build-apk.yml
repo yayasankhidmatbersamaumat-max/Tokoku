@@ -11,6 +11,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Cari folder project
+        id: find
+        run: |
+          FILE=$(find . -name package.json -not -path "*/node_modules/*" | head -n 1)
+          echo "package.json ketemu di: $FILE"
+          DIR=$(dirname "$FILE")
+          echo "dir=$DIR" >> $GITHUB_OUTPUT
+          ls -la "$DIR"
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -21,17 +30,21 @@ jobs:
           java-version: 17
 
       - name: Install dependencies
+        working-directory: ${{ steps.find.outputs.dir }}
         run: npm install
 
       - name: Build web
+        working-directory: ${{ steps.find.outputs.dir }}
         run: npm run build
         env:
           GEMINI_API_KEY: dummy
 
       - name: Install Capacitor
+        working-directory: ${{ steps.find.outputs.dir }}
         run: npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
 
       - name: Init Capacitor if needed
+        working-directory: ${{ steps.find.outputs.dir }}
         run: |
           if [ ! -f capacitor.config.ts ] && [ ! -f capacitor.config.json ]; then
             npx cap init "Kasir 3 Usaha" com.alfatih.kasir3usaha --web-dir=dist
@@ -41,11 +54,12 @@ jobs:
           fi
 
       - name: Sync Capacitor
+        working-directory: ${{ steps.find.outputs.dir }}
         run: npx cap sync android
 
       - name: Build APK
+        working-directory: ${{ steps.find.outputs.dir }}/android
         run: |
-          cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
@@ -53,4 +67,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: kasir-3-usaha-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ steps.find.outputs.dir }}/android/app/build/outputs/apk/debug/app-debug.apk
