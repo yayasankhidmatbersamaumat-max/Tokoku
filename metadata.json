@@ -1,0 +1,6 @@
+{
+  "name": "Kasir 3 Usaha",
+  "description": "Aplikasi kasir toko multi-usaha berbahasa Indonesia dengan bagi hasil otomatis ke 4 kantong, pencatatan pemakaian kantong, subsidi silang antar usaha, dan manajemen hutang.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
